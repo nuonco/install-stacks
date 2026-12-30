@@ -60,27 +60,11 @@ resource "google_compute_forwarding_rule" "telemetry" {
 resource "google_compute_firewall" "telemetry_health_check" {
   count = local.telemetry_ingress_enabled ? 1 : 0
 
-  name          = "${local.prefix}-telemetry-health-check"
-  network       = google_compute_network.main.name
-  direction     = "INGRESS"
-  source_ranges = ["130.211.0.0/22", "35.191.0.0/16"]
-  target_tags   = ["nuon-runner"]
-
-  allow {
-    protocol = "tcp"
-    ports    = ["4318"]
-  }
-}
-
-# GKE keeps Pod source IPs on in-VPC traffic, and assigns Pod ranges outside the
-# subnets that allow_internal covers.
-resource "google_compute_firewall" "telemetry_ingress" {
-  count = local.telemetry_ingress_enabled ? 1 : 0
-
-  name          = "${local.prefix}-telemetry-ingress"
-  network       = google_compute_network.main.name
-  direction     = "INGRESS"
-  source_ranges = var.telemetry_ingress_source_ranges
+  name      = "${local.prefix}-telemetry-health-check"
+  network   = google_compute_network.main.name
+  direction = "INGRESS"
+  # GKE Pods keep their source IPs, which can fall outside allow_internal.
+  source_ranges = concat(["130.211.0.0/22", "35.191.0.0/16"], var.telemetry_ingress_source_ranges)
   target_tags   = ["nuon-runner"]
 
   allow {

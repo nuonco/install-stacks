@@ -52,7 +52,6 @@ resource "null_resource" "phone_home" {
     google_compute_instance_group_manager.runner,
     google_compute_forwarding_rule.telemetry,
     google_compute_firewall.telemetry_health_check,
-    google_compute_firewall.telemetry_ingress,
     google_compute_firewall.allow_internal,
     google_service_account.runner,
     google_service_account.provision,
