@@ -71,3 +71,20 @@ resource "google_compute_firewall" "telemetry_health_check" {
     ports    = ["4318"]
   }
 }
+
+# GKE keeps Pod source IPs on in-VPC traffic, and assigns Pod ranges outside the
+# subnets that allow_internal covers.
+resource "google_compute_firewall" "telemetry_ingress" {
+  count = local.telemetry_ingress_enabled ? 1 : 0
+
+  name          = "${local.prefix}-telemetry-ingress"
+  network       = google_compute_network.main.name
+  direction     = "INGRESS"
+  source_ranges = var.telemetry_ingress_source_ranges
+  target_tags   = ["nuon-runner"]
+
+  allow {
+    protocol = "tcp"
+    ports    = ["4318"]
+  }
+}
